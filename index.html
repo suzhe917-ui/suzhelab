@@ -70,6 +70,24 @@ footer a{color:var(--acc2)}
 .deal .pr s{color:var(--muted);margin-left:8px;font-size:14px}
 .deal .pr .go{float:right;background:#ff5252;color:#fff;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px}
 .deal .when{color:var(--muted);font-size:12px;margin-top:8px}
+.wall{margin-top:44px}
+.wall h2{font-size:21px;margin-bottom:4px}
+.wall .note{color:var(--muted);font-size:13px;margin-bottom:14px}
+.form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.form .seg{display:flex;gap:8px}
+.form .seg button{flex:1;padding:9px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-size:14.5px;cursor:pointer}
+.form .seg button.on{background:var(--acc);color:#200f00;font-weight:700;border-color:var(--acc)}
+.form input,.form textarea{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px;outline:none;font-family:inherit}
+.form input:focus,.form textarea:focus{border-color:var(--acc)}
+.form .send{padding:12px;border:none;border-radius:11px;background:var(--acc);color:#200f00;font-size:16px;font-weight:800;cursor:pointer}
+.form .msg{font-size:13.5px;color:var(--green);min-height:18px}
+.posts{display:grid;gap:10px;margin-top:16px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+.post .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.post .name{font-weight:700}
+.post .when{color:var(--muted);font-size:12px;margin-left:auto}
+.post p{color:#d8c6ae;font-size:14px;margin-top:5px;white-space:pre-wrap;word-break:break-word}
+.post .meta{color:var(--muted);font-size:13px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -108,6 +126,24 @@ footer a{color:var(--acc2)}
 
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" style="display:none">没找到这家，换个关键词试试 🍜</div>
+
+<section class="wall">
+  <h2>✍️ 投稿 / 留言墙</h2>
+  <p class="note">知道哪家好吃？商家想上榜？写下来，提交后立刻显示在这里。</p>
+  <div class="form">
+    <div class="seg">
+      <button id="seg-shop" class="on" type="button">🏪 投稿新店</button>
+      <button id="seg-msg" type="button">💬 留言推荐</button>
+    </div>
+    <input id="f-name" maxlength="40" placeholder="店名（必填）">
+    <input id="f-phone" maxlength="20" placeholder="电话（选填）">
+    <input id="f-addr" maxlength="80" placeholder="地址（选填）">
+    <textarea id="f-content" maxlength="300" rows="3" placeholder="推荐理由 / 招牌菜（必填）"></textarea>
+    <button class="send" id="f-send" type="button">提交</button>
+    <div class="msg" id="f-msg"></div>
+  </div>
+  <div class="posts" id="posts"></div>
+</section>
 
 <footer>
   数据来自携程美食等公开来源 · 价格评分以到店为准 · 发现好店欢迎投稿<br>
@@ -231,6 +267,50 @@ fetch('https://tianchang-food.go.altare.global')
     refreshStats();buildChips();render();
   })
   .catch(()=>{});
+
+// Submissions + message wall (Altare backend app).
+const BACKEND='https://tianchang-food-backend.go.altare.global';
+let submitType='shop';
+const segShop=document.getElementById('seg-shop'),segMsg=document.getElementById('seg-msg');
+function setType(t){
+  submitType=t;
+  segShop.classList.toggle('on',t==='shop');
+  segMsg.classList.toggle('on',t==='message');
+  document.getElementById('f-name').placeholder=t==='shop'?'店名（必填）':'你的昵称（必填）';
+  document.getElementById('f-phone').style.display=t==='shop'?'':'none';
+  document.getElementById('f-addr').style.display=t==='shop'?'':'none';
+  document.getElementById('f-content').placeholder=t==='shop'?'推荐理由 / 招牌菜（必填）':'说说哪家好吃（必填）';
+}
+segShop.onclick=()=>setType('shop');
+segMsg.onclick=()=>setType('message');
+function renderPosts(items){
+  document.getElementById('posts').innerHTML=items.length?items.map(p=>`
+    <div class="post">
+      <div class="head"><span class="tag cat">${p.type==='shop'?'🏪 投稿新店':'💬 留言'}</span><span class="name">${esc(p.name)}</span><span class="when">${esc((p.at||'').slice(0,10))}</span></div>
+      <p>${esc(p.content)}</p>
+      ${(p.phone||p.address)?`<p class="meta">${p.phone?'📞 '+esc(p.phone)+'　':''}${p.address?'📍 '+esc(p.address):''}</p>`:''}
+    </div>`).join(''):'<p class="note">还没有投稿，来当第一个 ✍️</p>';
+}
+function loadPosts(){
+  fetch(BACKEND+'/api/list').then(r=>r.json()).then(d=>renderPosts(d.items||[])).catch(()=>{});
+}
+loadPosts();
+document.getElementById('f-send').onclick=()=>{
+  const msg=document.getElementById('f-msg');
+  const body={type:submitType,
+    name:document.getElementById('f-name').value.trim(),
+    phone:document.getElementById('f-phone').value.trim(),
+    address:document.getElementById('f-addr').value.trim(),
+    content:document.getElementById('f-content').value.trim()};
+  if(!body.name||!body.content){msg.textContent='店名/昵称和内容都要填哦';return;}
+  msg.textContent='提交中…';
+  fetch(BACKEND+'/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(r=>r.json()).then(d=>{
+      if(d.ok){msg.textContent='✅ 提交成功，已经显示在下面了';
+        document.getElementById('f-content').value='';loadPosts();}
+      else msg.textContent='❌ '+(d.error||'提交失败，稍后再试');
+    }).catch(()=>{msg.textContent='❌ 网络不通，稍后再试';});
+};
 </script>
 </body>
 </html>

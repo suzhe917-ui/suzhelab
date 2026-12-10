@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>苏哲实验室 · suzhelab.com</title>
+<meta name="description" content="苏哲的个人实验室：电影、工具、游戏与日常折腾。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+<style>
+:root{
+  --bg:#0a0e17; --bg2:#0f1626; --card:#131c30; --card2:#18233c;
+  --text:#e8edf7; --muted:#93a1bb; --accent:#ffb340; --accent2:#ff5c7a;
+  --line:rgba(255,255,255,.08); --radius:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;backdrop-filter:blur(14px);background:rgba(10,14,23,.72);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:62px}
+.logo{font-size:20px;font-weight:800;letter-spacing:.5px}
+.logo span{color:var(--accent)}
+.nav-links{display:flex;gap:26px;font-size:15px;color:var(--muted)}
+.nav-links a:hover{color:var(--text)}
+@media(max-width:640px){.nav-links{display:none}}
+/* hero */
+.hero{position:relative;padding:150px 0 70px;text-align:center;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-40% -20% auto;height:640px;
+  background:radial-gradient(600px 320px at 25% 20%,rgba(255,179,64,.22),transparent 60%),
+             radial-gradient(700px 380px at 78% 10%,rgba(255,92,122,.18),transparent 60%),
+             radial-gradient(800px 420px at 50% 0%,rgba(64,120,255,.20),transparent 65%);
+  animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+.hero h1{font-size:clamp(42px,8vw,76px);font-weight:900;letter-spacing:2px;line-height:1.15;position:relative}
+.hero h1 .grad{background:linear-gradient(92deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{margin:18px auto 0;color:var(--muted);font-size:clamp(15px,2.4vw,18px);max-width:640px;line-height:1.7;position:relative}
+.quote{margin:26px auto 0;color:#c8d3ea;font-size:15px;position:relative;min-height:24px}
+.quote::before{content:"「"} .quote::after{content:"」"}
+.hero-btns{margin-top:34px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative}
+.btn{display:inline-block;padding:13px 30px;border-radius:999px;font-size:16px;font-weight:700;transition:.2s;cursor:pointer;border:none}
+.btn-main{background:linear-gradient(92deg,var(--accent),#ff8a3d);color:#231400}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(255,160,60,.35)}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line)}
+.btn-ghost:hover{background:rgba(255,255,255,.12)}
+/* ticker */
+.ticker{margin:46px auto 0;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;min-width:150px;text-align:left}
+.chip .k{font-size:12px;color:var(--muted);letter-spacing:1px}
+.chip .v{font-size:19px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+.chip .v small{font-size:13px;font-weight:600}
+.up{color:#3ddc84}.down{color:#ff5c7a}
+/* sections */
+section{padding:56px 0 10px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+.sec-head h2{font-size:27px;font-weight:900}
+.sec-head p{color:var(--muted);font-size:14px}
+/* picker */
+.picker{background:linear-gradient(135deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:30px;display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.pick-poster{width:150px;height:210px;border-radius:14px;flex:none;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;
+  background:linear-gradient(160deg,#2a3a5f,#141e33);box-shadow:0 16px 40px rgba(0,0,0,.45);transition:.3s}
+.pick-poster .t{font-size:21px;font-weight:900;line-height:1.3;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.pick-poster .y{font-size:13px;color:rgba(255,255,255,.75);margin-top:4px}
+.pick-info{flex:1;min-width:240px}
+.pick-info h3{font-size:24px;font-weight:900}
+.pick-info .meta{color:var(--accent);font-weight:700;margin:8px 0;font-size:15px}
+.pick-info p{color:var(--muted);line-height:1.75;font-size:15px}
+.pick-btns{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap}
+.spin{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-2.5deg) scale(1.03)}75%{transform:rotate(2.5deg) scale(1.03)}}
+/* movie grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px}
+.movie{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line);transition:.25s;cursor:pointer}
+.movie:hover{transform:translateY(-5px);border-color:rgba(255,179,64,.45);box-shadow:0 16px 34px rgba(0,0,0,.4)}
+.poster{height:190px;display:flex;flex-direction:column;justify-content:flex-end;padding:13px;position:relative}
+.poster .t{font-size:18px;font-weight:900;line-height:1.3;text-shadow:0 2px 10px rgba(0,0,0,.65)}
+.poster .en{font-size:11px;color:rgba(255,255,255,.72);margin-top:3px;letter-spacing:.4px}
+.movie .info{padding:11px 13px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+.movie .rate{color:var(--accent);font-weight:800;font-size:14px}
+/* links */
+.link-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.link-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:.25s;display:block}
+.link-card:hover{transform:translateY(-4px);background:var(--card2);border-color:rgba(255,255,255,.18)}
+.link-card .ico{font-size:30px}
+.link-card h3{font-size:18px;font-weight:800;margin:12px 0 6px}
+.link-card p{color:var(--muted);font-size:14px;line-height:1.65}
+.link-card .go{margin-top:14px;color:var(--accent);font-size:14px;font-weight:700}
+/* search */
+.search-box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.search-row{display:flex;gap:10px;flex-wrap:wrap}
+.search-row input{flex:1;min-width:200px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px;color:var(--text);font-size:16px;outline:none}
+.search-row input:focus{border-color:var(--accent)}
+.engines{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.engines button{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);
+  padding:9px 18px;border-radius:999px;font-size:14px;cursor:pointer;transition:.2s}
+.engines button:hover{background:var(--accent);color:#231400;font-weight:700}
+footer{margin-top:80px;border-top:1px solid var(--line);padding:34px 0 44px;text-align:center;color:var(--muted);font-size:14px;line-height:2}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<nav><div class="wrap nav-in">
+  <div class="logo">🧪 苏哲<span>实验室</span></div>
+  <div class="nav-links">
+    <a href="#movies">电影</a><a href="#picker">今晚看什么</a><a href="#works">我的地盘</a><a href="#search">搜索</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <h1>苏哲<span class="grad">实验室</span></h1>
+  <p class="sub">一个人的折腾角落：看电影、玩工具、养节点、做视频。<br>免费到底，快乐加倍。</p>
+  <div class="quote" id="quote">生活明朗，万物可爱</div>
+  <div class="hero-btns">
+    <a class="btn btn-main" href="#picker">🎬 今晚看什么</a>
+    <a class="btn btn-ghost" href="#works">逛逛我的地盘</a>
+  </div>
+  <div class="ticker">
+    <div class="chip"><div class="k">现在时间</div><div class="v" id="clock">--:--:--</div></div>
+    <div class="chip"><div class="k">BTC / USD</div><div class="v" id="btc">加载中…</div></div>
+    <div class="chip"><div class="k">ETH / USD</div><div class="v" id="eth">加载中…</div></div>
+    <div class="chip"><div class="k">BNB / USD</div><div class="v" id="bnb">加载中…</div></div>
+  </div>
+</div></header>
+
+<section id="picker"><div class="wrap">
+  <div class="sec-head"><h2>🎲 今晚看什么</h2><p>选择困难？交给命运</p></div>
+  <div class="picker">
+    <div class="pick-poster" id="pickPoster"><div class="t" id="pickTitle">？</div><div class="y" id="pickYear"></div></div>
+    <div class="pick-info">
+      <h3 id="pickName">点一下，抽一部</h3>
+      <div class="meta" id="pickMeta"></div>
+      <p id="pickDesc">片单里都是经得起时间考验的好电影，闭着眼睛抽也不会踩雷。</p>
+      <div class="pick-btns">
+        <button class="btn btn-main" id="pickBtn">🎲 抽一部</button>
+        <a class="btn btn-ghost" id="pickSearch" href="#" target="_blank" rel="noopener" style="display:none">去豆瓣看看 →</a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="movies"><div class="wrap">
+  <div class="sec-head"><h2>🎬 电影墙</h2><p>点任意一张，去豆瓣看详情</p></div>
+  <div class="grid" id="movieGrid"></div>
+</div></section>
+
+<section id="works"><div class="wrap">
+  <div class="sec-head"><h2>🧭 我的地盘</h2><p>这些都是我折腾出来的</p></div>
+  <div class="link-grid">
+    <a class="link-card" href="https://su-daohang.pages.dev" target="_blank" rel="noopener">
+      <div class="ico">🧭</div><h3>工具导航</h3><p>常用工具和网站一站直达，我的上网起点。</p><div class="go">打开 →</div></a>
+    <a class="link-card" href="https://suzhe917-ui.github.io/status/" target="_blank" rel="noopener">
+      <div class="ico">🟢</div><h3>服务状态</h3><p>我的各个小服务活没活着，一眼看清。</p><div class="go">打开 →</div></a>
+    <a class="link-card" href="https://carrot-game.go.altare.global" target="_blank" rel="noopener">
+      <div class="ico">🥕</div><h3>胡萝卜大作战</h3><p>30 秒打胡萝卜，躲开炸弹，手速挑战。</p><div class="go">开玩 →</div></a>
+    <a class="link-card" href="https://www.youtube.com/@每日一舞" target="_blank" rel="noopener">
+      <div class="ico">💃</div><h3>每日一舞</h3><p>AI 舞蹈短片频道，每天两更，风雨无阻。</p><div class="go">去看看 →</div></a>
+    <a class="link-card" href="https://x.com/wuyu6663" target="_blank" rel="noopener">
+      <div class="ico">🐦</div><h3>X · @wuyu6663</h3><p>币圈日常、羊毛情报、碎碎念。</p><div class="go">关注 →</div></a>
+    <a class="link-card" href="mailto:cn@suzhelab.com">
+      <div class="ico">✉️</div><h3>给我写信</h3><p>cn@suzhelab.com，有事说事，没事闲聊。</p><div class="go">写邮件 →</div></a>
+  </div>
+</div></section>
+
+<section id="search"><div class="wrap">
+  <div class="sec-head"><h2>🔍 快捷搜索</h2><p>输关键词，选引擎</p></div>
+  <div class="search-box">
+    <div class="search-row"><input id="q" type="text" placeholder="想搜点什么？比如：流浪地球2"></div>
+    <div class="engines">
+      <button data-url="https://www.baidu.com/s?wd=">百度</button>
+      <button data-url="https://www.google.com/search?q=">Google</button>
+      <button data-url="https://search.douban.com/movie/subject_search?search_text=">豆瓣电影</button>
+      <button data-url="https://search.bilibili.com/all?keyword=">B站</button>
+      <button data-url="https://www.youtube.com/results?search_query=">YouTube</button>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  © 2026 苏哲实验室 · suzhelab.com<br>
+  联系邮箱 <a href="mailto:cn@suzhelab.com">cn@suzhelab.com</a> · 本站由 GitHub Pages 驱动，域名续费免费，白嫖到底 🎉
+</div></footer>
+
+<script>
+const MOVIES=[
+ {t:"肖申克的救赎",en:"The Shawshank Redemption",y:1994,r:9.7,g:"剧情",c:["#1d3a5f","#0d1b2e"],d:"希望是件好东西，也许是人间至善，而好东西永不消逝。"},
+ {t:"霸王别姬",en:"Farewell My Concubine",y:1993,r:9.6,g:"剧情",c:["#7a1f2b","#2e0d12"],d:"不疯魔，不成活。半个世纪的悲欢离合。"},
+ {t:"阿甘正传",en:"Forrest Gump",y:1994,r:9.5,g:"剧情",c:["#2e5e4e","#10241d"],d:"人生就像一盒巧克力，你永远不知道下一颗是什么味道。"},
+ {t:"泰坦尼克号",en:"Titanic",y:1997,r:9.5,g:"爱情",c:["#14406e","#081a30"],d:"赢得船票，是我一生最幸运的事。"},
+ {t:"千与千寻",en:"Spirited Away",y:2001,r:9.4,g:"动画",c:["#8a4b2a","#33190b"],d:"曾经发生过的事不可能忘记，只是想不起来了。"},
+ {t:"盗梦空间",en:"Inception",y:2010,r:9.4,g:"科幻",c:["#3a4a6b","#131b2c"],d:"梦境与现实之间，只差一个陀螺。"},
+ {t:"星际穿越",en:"Interstellar",y:2014,r:9.4,g:"科幻",c:["#101c3a","#050914"],d:"爱是唯一可以超越时间与空间的事物。"},
+ {t:"楚门的世界",en:"The Truman Show",y:1998,r:9.4,g:"剧情",c:["#2a6b8a","#0e2a38"],d:"假如再也见不到你，祝你早安、午安、晚安。"},
+ {t:"无间道",en:"Infernal Affairs",y:2002,r:9.3,g:"犯罪",c:["#333a45","#12161d"],d:"出来混，迟早要还的。"},
+ {t:"大话西游",en:"A Chinese Odyssey",y:1995,r:9.2,g:"喜剧",c:["#9a6a1f","#3a2708"],d:"曾经有一份真诚的爱情放在我面前，我没有珍惜。"},
+ {t:"让子弹飞",en:"Let the Bullets Fly",y:2010,r:9.0,g:"喜剧",c:["#6e3a14","#2a1506"],d:"让子弹飞一会儿。"},
+ {t:"我不是药神",en:"Dying to Survive",y:2018,r:9.0,g:"剧情",c:["#4a5d23","#1c240d"],d:"他只是想活着，犯了什么罪？"},
+ {t:"流浪地球2",en:"The Wandering Earth II",y:2023,r:8.3,g:"科幻",c:["#1f4a6e","#0a1e30"],d:"危难当前，唯有责任。"},
+ {t:"疯狂动物城",en:"Zootopia",y:2016,r:9.2,g:"动画",c:["#7a4a8a","#2e1a38"],d:"任何人都能成就任何事。"},
+ {t:"寻梦环游记",en:"Coco",y:2017,r:9.1,g:"动画",c:["#a33d63","#3d1224"],d:"死亡不是终点，遗忘才是。"},
+ {t:"控方证人",en:"Witness for the Prosecution",y:1957,r:9.6,g:"悬疑",c:["#3d3d3d","#141414"],d:"反转之王，1957 年就玩明白了。"},
+ {t:"教父",en:"The Godfather",y:1972,r:9.3,g:"犯罪",c:["#2b2118","#0f0b07"],d:"我会给他一个无法拒绝的理由。"},
+ {t:"哈尔的移动城堡",en:"Howl's Moving Castle",y:2004,r:9.1,g:"动画",c:["#3a6e5e","#122a23"],d:"心，可是很重的。"},
+ {t:"活着",en:"To Live",y:1994,r:9.3,g:"剧情",c:["#6e5a2a","#2a2110"],d:"人是为活着本身而活着。"},
+ {t:"三傻大闹宝莱坞",en:"3 Idiots",y:2009,r:9.2,g:"喜剧",c:["#8a6a1f","#33270a"],d:"All is well，心随我动。"}
+];
+const grid=document.getElementById('movieGrid');
+MOVIES.forEach(m=>{
+  const a=document.createElement('a');a.className='movie';a.target='_blank';a.rel='noopener';
+  a.href='https://search.douban.com/movie/subject_search?search_text='+encodeURIComponent(m.t);
+  a.innerHTML=`<div class="poster" style="background:linear-gradient(160deg,${m.c[0]},${m.c[1]})">
+    <div class="t">${m.t}</div><div class="en">${m.en}</div></div>
+    <div class="info"><span>${m.y} · ${m.g}</span><span class="rate">★ ${m.r}</span></div>`;
+  grid.appendChild(a);
+});
+const $=id=>document.getElementById(id);
+let last=-1;
+$('pickBtn').onclick=()=>{
+  let i;do{i=Math.floor(Math.random()*MOVIES.length)}while(i===last);last=i;
+  const m=MOVIES[i],p=$('pickPoster');
+  p.classList.remove('spin');void p.offsetWidth;p.classList.add('spin');
+  p.style.background=`linear-gradient(160deg,${m.c[0]},${m.c[1]})`;
+  $('pickTitle').textContent=m.t;$('pickYear').textContent=m.y+' · '+m.en;
+  $('pickName').textContent=m.t;
+  $('pickMeta').textContent=`★ ${m.r} · ${m.y} · ${m.g}`;
+  $('pickDesc').textContent=m.d;
+  const s=$('pickSearch');s.style.display='inline-block';
+  s.href='https://search.douban.com/movie/subject_search?search_text='+encodeURIComponent(m.t);
+};
+function tick(){const d=new Date();
+  $('clock').textContent=d.toLocaleTimeString('zh-CN',{hour12:false});}
+tick();setInterval(tick,1000);
+async function prices(){
+  try{
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,binancecoin&vs_currencies=usd&include_24hr_change=true');
+    const j=await r.json();
+    const put=(id,o)=>{if(!o)return;const ch=o.usd_24h_change||0;
+      $(id).innerHTML='$'+o.usd.toLocaleString()+' <small class="'+(ch>=0?'up':'down')+'">'+(ch>=0?'▲':'▼')+Math.abs(ch).toFixed(1)+'%</small>';};
+    put('btc',j.bitcoin);put('eth',j.ethereum);put('bnb',j.binancecoin);
+  }catch(e){['btc','eth','bnb'].forEach(id=>$(id).textContent='—');}
+}
+prices();setInterval(prices,60000);
+fetch('https://v1.hitokoto.cn/?c=d&c=i&c=k').then(r=>r.json())
+  .then(j=>{if(j.hitokoto)$('quote').textContent=j.hitokoto;}).catch(()=>{});
+document.querySelectorAll('.engines button').forEach(b=>{
+  b.onclick=()=>{const q=$('q').value.trim();if(q)window.open(b.dataset.url+encodeURIComponent(q),'_blank');};
+});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector('.engines button').click();});
+</script>
+</body>
+</html>

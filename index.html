@@ -321,7 +321,7 @@ const ctripDone=fetch('https://tianchang-food.go.altare.global')
     SHOPS.forEach(s=>{ if(!liveNames.has(s.name)&&(s.phone||s.name.includes('国富家'))) merged.push(s); });
     LIVE_SHOPS=merged;
     if(data.updatedAt){
-      document.getElementById('st-date').textContent=data.updatedAt.slice(0,10);
+      document.getElementById('st-date').textContent=new Date(new Date(data.updatedAt).getTime()+8*3600*1000).toISOString().slice(0,10);
       document.getElementById('st-date-label').textContent='自动更新';
     }
     refreshStats();buildChips();render();

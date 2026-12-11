@@ -331,7 +331,7 @@ const ctripDone=fetch('https://tianchang-food.go.altare.global')
 
 // Auto-update: backend pulls Amap weekly; merge fresh phone/photo/hours + new shops.
 Promise.race([ctripDone.catch(()=>{}), new Promise(r=>setTimeout(r,5000))]).then(()=>{
-  fetch('https://tianchang-food-backend.go.altare.global/api/amap-shops')
+  fetch('https://tianchang-food-backend.go.altare.global/api/amap-shops?v='+Date.now())
     .then(r=>r.json())
     .then(d=>{
       if(!d||!d.shops||d.shops.length<20)return;

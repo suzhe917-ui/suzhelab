@@ -164,11 +164,13 @@ section h2::before{content:"";width:5px;height:22px;border-radius:3px;background
   <div class="chips" id="cats"></div>
   <div class="row2">
     <span class="count" id="count"></span>
+    <button id="loc-btn" type="button" style="padding:8px 14px;border-radius:999px;border:1px solid #444;background:#1c1712;color:#f5ead9;cursor:pointer">📍 定位</button>
     <select id="sort">
       <option value="rate">评分最高</option>
       <option value="cheap">人均最低</option>
       <option value="exp">人均最高</option>
       <option value="hot">评论最多</option>
+      <option value="near">距离最近</option>
     </select>
   </div>
 </div>
@@ -218,6 +220,9 @@ let SUB_SHOPS=[];
 function allShops(){ const base=LIVE_SHOPS||SHOPS; const names=new Set(base.map(s=>s.name)); return base.concat(SUB_SHOPS.filter(s=>!names.has(s.name))); }
 const CATS = {all:'全部',本地菜:'🍲 本地菜',火锅:'🫕 火锅',烧烤:'🍢 烧烤',小吃快餐:'🍔 小吃快餐',面馆米线:'🍜 面馆米线',龙虾海鲜:'🦞 龙虾海鲜',西餐日韩:'🍣 西餐日韩',甜点饮品:'🧋 甜点饮品',农家菜:'🌾 农家菜',其他:'🎁 其他'};
 let cat='all', query='', sortMode='rate', semanticNames=null;
+let myPos=null;
+function distKm(s){ if(!myPos||!s.lng||!s.lat) return 1e9; const R=6371,dLa=(s.lat-myPos.lat)*Math.PI/180,dLo=(s.lng-myPos.lng)*Math.PI/180; const a=Math.sin(dLa/2)**2+Math.cos(myPos.lat*Math.PI/180)*Math.cos(s.lat*Math.PI/180)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(a)); }
+function fmtDist(s){ const d=distKm(s); if(d>=1e8) return ''; return d<1?Math.round(d*1000)+'m':d.toFixed(1)+'km'; }
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
 
@@ -259,6 +264,7 @@ function filtered(){
     cheap:(a,b)=>(a.avgPrice??9999)-(b.avgPrice??9999),
     exp:(a,b)=>(b.avgPrice||0)-(a.avgPrice||0),
     hot:(a,b)=>(b.reviews||0)-(a.reviews||0),
+    near:(a,b)=>distKm(a)-distKm(b),
   };
   return [...list].sort(by[sortMode]);
 }
@@ -285,7 +291,7 @@ function card(s){
     </div>
     <div class="body">
     <div class="top"><h3>${esc(s.name)}</h3></div>
-    ${stars}
+    ${stars}${fmtDist(s)?` <span class="rate">📍 ${fmtDist(s)}</span>`:''}
     ${s.intro?`<p class="intro">${esc(s.intro)}</p>`:''}
     ${s.address?`<p class="addr">📍 ${esc(s.address)}</p>`:''}
     ${dishes}
@@ -310,7 +316,11 @@ function render(){
 }
 document.getElementById('more').onclick=()=>{showN+=60;render();};
 let qTimer;document.getElementById('q').addEventListener('input',e=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{query=e.target.value.trim();semanticNames=null;showN=60;render();},150);});
-document.getElementById('sort').addEventListener('change',e=>{sortMode=e.target.value;showN=60;render();});
+document.getElementById('sort').addEventListener('change',e=>{sortMode=e.target.value;showN=60;if(sortMode==='near'&&!myPos)locate();render();});
+function locate(){ const btn=document.getElementById('loc-btn'); btn.textContent='定位中…';
+  navigator.geolocation.getCurrentPosition(p=>{ myPos={lat:p.coords.latitude,lng:p.coords.longitude}; btn.textContent='📍 已定位'; sortMode='near'; document.getElementById('sort').value='near'; showN=60; render(); },
+  ()=>{ btn.textContent='📍 定位失败'; }, {timeout:10000}); }
+document.getElementById('loc-btn').onclick=locate;
 render();
 
 // Auto-update: Altare edge function fetches fresh Ctrip data server-side.

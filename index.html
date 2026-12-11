@@ -88,6 +88,13 @@ footer a{color:var(--acc2)}
 .post .when{color:var(--muted);font-size:12px;margin-left:auto}
 .post p{color:#d8c6ae;font-size:14px;margin-top:5px;white-space:pre-wrap;word-break:break-word}
 .post .meta{color:var(--muted);font-size:13px;margin-top:4px}
+
+.ai{margin:26px 0 6px}
+.ai-row{display:flex;gap:8px}
+.ai-row input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:inherit;font-size:15px;outline:none}
+.ai-row button{background:var(--accent,#e8590c);border:none;border-radius:12px;padding:0 20px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.ai-row button:disabled{opacity:.55}
+.ai-ans{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
@@ -100,9 +107,20 @@ footer a{color:var(--acc2)}
     <div class="stat"><b id="st-total">-</b><span>收录餐馆</span></div>
     <div class="stat"><b id="st-cat">-</b><span>美食分类</span></div>
     <div class="stat"><b id="st-avg">-</b><span>平均人均</span></div>
-    <div class="stat"><b id="st-date">2026-12-10</b><span id="st-date-label">更新日期</span></div>
+    <div class="stat"><b id="st-date">2026-12-12</b><span id="st-date-label">更新日期</span></div>
   </div>
 </header>
+
+<section class="ai">
+  <h2>🤖 AI 帮你选店</h2>
+  <p class="note">说说你想吃什么，AI 从收录的餐馆里帮你挑（回答约需 20 秒）。</p>
+  <div class="ai-row">
+    <input id="ai-q" maxlength="100" placeholder="比如：想吃辣的，人均50以内，两个人">
+    <button id="ai-send" type="button">问 AI</button>
+  </div>
+  <div class="ai-ans" id="ai-ans" style="display:none"></div>
+</section>
+
 
 <section class="deals">
   <h2>🎟️ 抖音团购</h2>
@@ -311,6 +329,19 @@ document.getElementById('f-send').onclick=()=>{
       else msg.textContent='❌ '+(d.error||'提交失败，稍后再试');
     }).catch(()=>{msg.textContent='❌ 网络不通，稍后再试';});
 };
+
+const aiBtn=document.getElementById('ai-send'),aiQ=document.getElementById('ai-q'),aiAns=document.getElementById('ai-ans');
+function askAI(){
+  const q=aiQ.value.trim(); if(!q){aiQ.focus();return;}
+  aiBtn.disabled=true; aiBtn.textContent='思考中…';
+  aiAns.style.display='block'; aiAns.textContent='🤖 正在帮你挑店，稍等一下…';
+  fetch('https://tianchang-food-ai.suzhe917.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})})
+    .then(r=>r.json()).then(d=>{aiAns.textContent=d.answer||d.error||'没想好，换个说法再问一次？';})
+    .catch(()=>{aiAns.textContent='❌ 网络不通，稍后再试';})
+    .finally(()=>{aiBtn.disabled=false;aiBtn.textContent='问 AI';});
+}
+aiBtn.onclick=askAI;
+aiQ.addEventListener('keydown',e=>{if(e.key==='Enter')askAI();});
 </script>
 </body>
 </html>

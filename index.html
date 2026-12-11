@@ -335,7 +335,7 @@ Promise.race([ctripDone.catch(()=>{}), new Promise(r=>setTimeout(r,5000))]).then
     .then(r=>r.json())
     .then(d=>{
       if(!d||!d.shops||d.shops.length<20)return;
-      const norm=n=>n.replace(/[（(].*?[)）]/g,'').replace(/[\s·\-—_]/g,'').toLowerCase();
+      const norm=n=>n.replace(/[（()）\s·\-—_]/g,'').toLowerCase();
       const cur=(LIVE_SHOPS||SHOPS).map(s=>({...s}));
       const byId={},byNorm={};
       cur.forEach(s=>{ if(s.amapId)byId[s.amapId]=s; byNorm[norm(s.name)]=s; });

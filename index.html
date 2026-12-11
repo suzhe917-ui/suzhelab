@@ -175,6 +175,7 @@ section h2::before{content:"";width:5px;height:22px;border-radius:3px;background
 
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" style="display:none">没找到这家，换个关键词试试 🍜</div>
+<button id="more" style="display:none;margin:18px auto;padding:12px 28px;border-radius:999px;border:1px solid #444;background:#1c1712;color:#f5ead9;font-size:15px;cursor:pointer">加载更多</button>
 
 <section class="wall">
   <h2>✍️ 投稿 / 留言墙</h2>
@@ -237,7 +238,7 @@ function buildChips(){
     if(!n)return;
     const b=document.createElement('button');
     b.className='chip'+(k===cat?' on':'');b.textContent=`${label} ${n}`;b.dataset.k=k;
-    b.onclick=()=>{cat=k;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.k===k));render();};
+    b.onclick=()=>{cat=k;showN=60;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.k===k));render();};
     catsEl.appendChild(b);
   });
 }
@@ -297,14 +298,19 @@ function card(s){
   </article>`;
 }
 
+let showN=60;
 function render(){
   const list=filtered();
   document.getElementById('count').textContent=semanticNames?`🤖 AI 语义搜到 ${list.length} 家（按相关度排序）`:`共 ${list.length} 家，点击卡片看电话和导航`;
-  document.getElementById('grid').innerHTML=list.map(card).join('');
+  document.getElementById('grid').innerHTML=list.slice(0,showN).map(card).join('');
   document.getElementById('empty').style.display=list.length?'none':'block';
+  const more=document.getElementById('more');
+  more.style.display=list.length>showN?'block':'none';
+  more.textContent=`加载更多（还剩 ${list.length-showN} 家）`;
 }
-document.getElementById('q').addEventListener('input',e=>{query=e.target.value.trim();semanticNames=null;render();});
-document.getElementById('sort').addEventListener('change',e=>{sortMode=e.target.value;render();});
+document.getElementById('more').onclick=()=>{showN+=60;render();};
+let qTimer;document.getElementById('q').addEventListener('input',e=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{query=e.target.value.trim();semanticNames=null;showN=60;render();},150);});
+document.getElementById('sort').addEventListener('change',e=>{sortMode=e.target.value;showN=60;render();});
 render();
 
 // Auto-update: Altare edge function fetches fresh Ctrip data server-side.

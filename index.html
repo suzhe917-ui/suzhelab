@@ -337,10 +337,10 @@ Promise.race([ctripDone.catch(()=>{}), new Promise(r=>setTimeout(r,5000))]).then
       if(!d||!d.shops||d.shops.length<20)return;
       const norm=n=>n.replace(/[（()）\s·\-—_]/g,'').toLowerCase();
       const cur=(LIVE_SHOPS||SHOPS).map(s=>({...s}));
-      const byId={},byNorm={};
-      cur.forEach(s=>{ if(s.amapId)byId[s.amapId]=s; byNorm[norm(s.name)]=s; });
+      const byId={},byNameAddr={};
+      cur.forEach(s=>{ if(s.amapId)byId[s.amapId]=s; byNameAddr[norm(s.name)+'|'+norm(s.address||'')]=s; });
       d.shops.forEach(p=>{
-        const m=byId[p.amapId]||byNorm[norm(p.name)];
+        const m=byId[p.amapId]||byNameAddr[norm(p.name)+'|'+norm(p.address||'')];
         if(m){
           if(p.phone)m.phone=p.phone;
           if(p.photo)m.photo=p.photo;
@@ -349,7 +349,7 @@ Promise.race([ctripDone.catch(()=>{}), new Promise(r=>setTimeout(r,5000))]).then
           if(p.rating&&!m.rating)m.rating=p.rating;
           if(p.avgPrice&&!m.avgPrice)m.avgPrice=p.avgPrice;
           m.amapId=p.amapId;
-        }else if(p.photo||p.phone||p.rating){
+        }else{
           cur.push(p);
         }
       });

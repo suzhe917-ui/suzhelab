@@ -213,7 +213,8 @@ function guessCategory(name){
   for(const [re,c] of rules) if(re.test(name)) return c;
   return '本地菜';
 }
-function allShops(){ return LIVE_SHOPS || SHOPS; }
+let SUB_SHOPS=[];
+function allShops(){ const base=LIVE_SHOPS||SHOPS; const names=new Set(base.map(s=>s.name)); return base.concat(SUB_SHOPS.filter(s=>!names.has(s.name))); }
 const CATS = {all:'全部',本地菜:'🍲 本地菜',火锅:'🫕 火锅',烧烤:'🍢 烧烤',小吃快餐:'🍔 小吃快餐',面馆米线:'🍜 面馆米线',龙虾海鲜:'🦞 龙虾海鲜',西餐日韩:'🍣 西餐日韩',甜点饮品:'🧋 甜点饮品',农家菜:'🌾 农家菜',其他:'🎁 其他'};
 let cat='all', query='', sortMode='rate', semanticNames=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -382,7 +383,7 @@ function renderPosts(items){
     </div>`).join(''):'<p class="note">还没有投稿，来当第一个 ✍️</p>';
 }
 function loadPosts(){
-  fetch(BACKEND+'/api/list').then(r=>r.json()).then(d=>renderPosts(d.items||[])).catch(()=>{});
+  fetch(BACKEND+'/api/list').then(r=>r.json()).then(d=>{renderPosts(d.items||[]);SUB_SHOPS=(d.items||[]).filter(p=>p.type==='shop').map(p=>({name:p.name,category:guessCategory(p.name),avgPrice:null,rating:null,reviews:null,address:p.address||'',phone:p.phone||null,signature:[],source:'网友投稿',sourceUrl:'',intro:p.content}));if(SUB_SHOPS.length){refreshStats();buildChips();render();}}).catch(()=>{});
 }
 loadPosts();
 document.getElementById('f-send').onclick=()=>{

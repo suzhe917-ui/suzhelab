@@ -383,7 +383,7 @@ function renderPosts(items){
     </div>`).join(''):'<p class="note">还没有投稿，来当第一个 ✍️</p>';
 }
 function loadPosts(){
-  fetch(BACKEND+'/api/list').then(r=>r.json()).then(d=>{renderPosts(d.items||[]);SUB_SHOPS=(d.items||[]).filter(p=>p.type==='shop').map(p=>({name:p.name,category:guessCategory(p.name),avgPrice:null,rating:null,reviews:null,address:p.address||'',phone:p.phone||null,signature:[],source:'网友投稿',sourceUrl:'',intro:p.content}));if(SUB_SHOPS.length){refreshStats();buildChips();render();}}).catch(()=>{});
+  fetch(BACKEND+'/api/list').then(r=>r.json()).then(d=>{renderPosts(d.items||[]);SUB_SHOPS=(d.items||[]).filter(p=>p.type==='shop'&&p.approved).map(p=>({name:p.name,category:guessCategory(p.name),avgPrice:null,rating:null,reviews:null,address:p.address||'',phone:p.phone||null,signature:[],source:'网友投稿',sourceUrl:'',intro:p.content}));if(SUB_SHOPS.length){refreshStats();buildChips();render();}}).catch(()=>{});
 }
 loadPosts();
 document.getElementById('f-send').onclick=()=>{

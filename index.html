@@ -335,7 +335,7 @@ function askAI(){
   const q=aiQ.value.trim(); if(!q){aiQ.focus();return;}
   aiBtn.disabled=true; aiBtn.textContent='思考中…';
   aiAns.style.display='block'; aiAns.textContent='🤖 正在帮你挑店，稍等一下…';
-  fetch('https://tianchang-food-ai.suzhe917.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})})
+  fetch(BACKEND+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})})
     .then(r=>r.json()).then(d=>{aiAns.textContent=d.answer||d.error||'没想好，换个说法再问一次？';})
     .catch(()=>{aiAns.textContent='❌ 网络不通，稍后再试';})
     .finally(()=>{aiBtn.disabled=false;aiBtn.textContent='问 AI';});

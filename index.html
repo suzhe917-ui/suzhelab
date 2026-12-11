@@ -320,7 +320,7 @@ document.getElementById('sort').addEventListener('change',e=>{sortMode=e.target.
 render();
 
 // Auto-update: Altare edge function fetches fresh Ctrip data server-side.
-fetch('https://tianchang-food.go.altare.global')
+const ctripDone=fetch('https://tianchang-food.go.altare.global')
   .then(r=>r.json())
   .then(data=>{
     if(!data||!data.shops||data.shops.length<20)return;
@@ -340,6 +340,36 @@ fetch('https://tianchang-food.go.altare.global')
     refreshStats();buildChips();render();
   })
   .catch(()=>{});
+
+// Auto-update: backend pulls Amap weekly; merge fresh phone/photo/hours + new shops.
+Promise.race([ctripDone.catch(()=>{}), new Promise(r=>setTimeout(r,5000))]).then(()=>{
+  fetch('https://tianchang-food-backend.go.altare.global/api/amap-shops')
+    .then(r=>r.json())
+    .then(d=>{
+      if(!d||!d.shops||d.shops.length<20)return;
+      const norm=n=>n.replace(/[（(].*?[)）]/g,'').replace(/[\s·\-—_]/g,'').toLowerCase();
+      const cur=(LIVE_SHOPS||SHOPS).map(s=>({...s}));
+      const byId={},byNorm={};
+      cur.forEach(s=>{ if(s.amapId)byId[s.amapId]=s; byNorm[norm(s.name)]=s; });
+      d.shops.forEach(p=>{
+        const m=byId[p.amapId]||byNorm[norm(p.name)];
+        if(m){
+          if(p.phone)m.phone=p.phone;
+          if(p.photo)m.photo=p.photo;
+          if(p.hours)m.hours=p.hours;
+          if(p.address&&!m.address)m.address=p.address;
+          if(p.rating&&!m.rating)m.rating=p.rating;
+          if(p.avgPrice&&!m.avgPrice)m.avgPrice=p.avgPrice;
+          m.amapId=p.amapId;
+        }else if(p.photo||p.phone||p.rating){
+          cur.push(p);
+        }
+      });
+      LIVE_SHOPS=cur;
+      refreshStats();buildChips();render();
+    })
+    .catch(()=>{});
+});
 
 // Submissions + message wall (Altare backend app).
 const BACKEND='https://tianchang-food-backend.go.altare.global';

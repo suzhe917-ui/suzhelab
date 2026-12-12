@@ -94,6 +94,10 @@ footer a{color:var(--acc2)}
 .ai-row input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:inherit;font-size:15px;outline:none}
 .ai-row button{background:var(--accent,#e8590c);border:none;border-radius:12px;padding:0 20px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
 .ai-row button:disabled{opacity:.55}
+.model-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.model-btn{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:#d8c6ae;font-size:13.5px;cursor:pointer;transition:all .15s}
+.model-btn:hover{border-color:#e8590c;color:#fff}
+.model-btn.on{background:#e8590c;border-color:#e8590c;color:#fff;font-weight:700}
 .ai-ans{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
 .intro{color:#d8c6ae;font-size:13.5px;margin-top:4px;line-height:1.6}
 
@@ -142,15 +146,12 @@ section h2::before{content:"";width:5px;height:22px;border-radius:3px;background
 <section class="ai">
   <h2>🤖 AI 小助手</h2>
   <p class="note">想吃什么让它帮你挑店，无聊也能陪你聊天（回答约需 5-20 秒）。</p>
-  <div class="ai-row" style="margin-bottom:8px">
-    <label for="ai-model" style="align-self:center;white-space:nowrap">模型：</label>
-    <select id="ai-model" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;font-size:15px;background:#fff">
-      <option value="auto">⚡ 自动（谁快用谁）</option>
-      <option value="deepseek">🐋 DeepSeek V4.1 Flash</option>
-      <option value="workers">☁️ Llama 3.3 70B（Workers AI）</option>
-      <option value="glm">🧠 GLM-4.7 Flash（智谱）</option>
-      <option value="kilo">🆓 Kilo 免费模型（免注册）</option>
-    </select>
+  <div class="model-row" id="ai-models">
+    <button type="button" class="model-btn on" data-m="auto">⚡ 自动</button>
+    <button type="button" class="model-btn" data-m="glm">🧠 GLM-4.7</button>
+    <button type="button" class="model-btn" data-m="deepseek">🐋 DeepSeek</button>
+    <button type="button" class="model-btn" data-m="workers">☁️ Llama 3.3</button>
+    <button type="button" class="model-btn" data-m="kilo">🆓 Kilo</button>
   </div>
   <div class="ai-row">
     <input id="ai-q" maxlength="100" placeholder="比如：想吃辣的，人均50以内；或随便聊聊">
@@ -435,13 +436,16 @@ function askAI(){
   const q=aiQ.value.trim(); if(!q){aiQ.focus();return;}
   aiBtn.disabled=true; aiBtn.textContent='思考中…';
   aiAns.style.display='block'; aiAns.textContent='🤖 正在帮你挑店，稍等一下…';
-  fetch(BACKEND+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,model:document.getElementById('ai-model').value})})
+  fetch(BACKEND+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,model:aiModel})})
     .then(r=>r.json()).then(d=>{aiAns.textContent=d.answer||d.error||'没想好，换个说法再问一次？';})
     .catch(()=>{aiAns.textContent='❌ 网络不通，稍后再试';})
     .finally(()=>{aiBtn.disabled=false;aiBtn.textContent='问 AI';});
 }
-try{const m=localStorage.getItem('ai-model');if(m)document.getElementById('ai-model').value=m;}catch(e){}
-document.getElementById('ai-model').addEventListener('change',e=>{try{localStorage.setItem('ai-model',e.target.value)}catch(err){}});
+let aiModel='auto';
+try{const m=localStorage.getItem('ai-model');if(m)aiModel=m;}catch(e){}
+function paintModels(){document.querySelectorAll('#ai-models .model-btn').forEach(b=>b.classList.toggle('on',b.dataset.m===aiModel));}
+paintModels();
+document.getElementById('ai-models').addEventListener('click',e=>{const b=e.target.closest('.model-btn');if(!b)return;aiModel=b.dataset.m;paintModels();try{localStorage.setItem('ai-model',aiModel)}catch(err){}});
 aiBtn.onclick=askAI;
 aiQ.addEventListener('keydown',e=>{if(e.key==='Enter')askAI();});
 
@@ -453,7 +457,7 @@ semBtn.onclick=()=>{
   const q=document.getElementById('q').value.trim();
   if(!q){document.getElementById('q').focus();return;}
   semBtn.disabled=true;semBtn.textContent='搜索中…';
-  fetch(BACKEND+'/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,model:document.getElementById('ai-model').value})})
+  fetch(BACKEND+'/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,model:aiModel})})
     .then(r=>r.json()).then(d=>{
       if(d.names&&d.names.length){semanticNames=d.names;render();document.getElementById('grid').scrollIntoView({behavior:'smooth'});}
       else alert(d.error||'没搜到，换个说法试试');

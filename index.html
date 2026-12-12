@@ -140,10 +140,19 @@ section h2::before{content:"";width:5px;height:22px;border-radius:3px;background
 </header>
 
 <section class="ai">
-  <h2>🤖 AI 帮你选店</h2>
-  <p class="note">说说你想吃什么，AI 从收录的餐馆里帮你挑（回答约需 5-10 秒）。</p>
+  <h2>🤖 AI 小助手</h2>
+  <p class="note">想吃什么让它帮你挑店，无聊也能陪你聊天（回答约需 5-20 秒）。</p>
+  <div class="ai-row" style="margin-bottom:8px">
+    <label for="ai-model" style="align-self:center;white-space:nowrap">模型：</label>
+    <select id="ai-model" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;font-size:15px;background:#fff">
+      <option value="auto">⚡ 自动（谁快用谁）</option>
+      <option value="deepseek">🐋 DeepSeek V4.1 Flash</option>
+      <option value="workers">☁️ Llama 3.3 70B（Workers AI）</option>
+      <option value="glm">🧠 GLM-4.7 Flash（智谱）</option>
+    </select>
+  </div>
   <div class="ai-row">
-    <input id="ai-q" maxlength="100" placeholder="比如：想吃辣的，人均50以内，两个人">
+    <input id="ai-q" maxlength="100" placeholder="比如：想吃辣的，人均50以内；或随便聊聊">
     <button id="ai-send" type="button">问 AI</button>
   </div>
   <div class="ai-ans" id="ai-ans" style="display:none"></div>
@@ -425,11 +434,13 @@ function askAI(){
   const q=aiQ.value.trim(); if(!q){aiQ.focus();return;}
   aiBtn.disabled=true; aiBtn.textContent='思考中…';
   aiAns.style.display='block'; aiAns.textContent='🤖 正在帮你挑店，稍等一下…';
-  fetch(BACKEND+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})})
+  fetch(BACKEND+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,model:document.getElementById('ai-model').value})})
     .then(r=>r.json()).then(d=>{aiAns.textContent=d.answer||d.error||'没想好，换个说法再问一次？';})
     .catch(()=>{aiAns.textContent='❌ 网络不通，稍后再试';})
     .finally(()=>{aiBtn.disabled=false;aiBtn.textContent='问 AI';});
 }
+try{const m=localStorage.getItem('ai-model');if(m)document.getElementById('ai-model').value=m;}catch(e){}
+document.getElementById('ai-model').addEventListener('change',e=>{try{localStorage.setItem('ai-model',e.target.value)}catch(err){}});
 aiBtn.onclick=askAI;
 aiQ.addEventListener('keydown',e=>{if(e.key==='Enter')askAI();});
 
@@ -441,7 +452,7 @@ semBtn.onclick=()=>{
   const q=document.getElementById('q').value.trim();
   if(!q){document.getElementById('q').focus();return;}
   semBtn.disabled=true;semBtn.textContent='搜索中…';
-  fetch(BACKEND+'/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})})
+  fetch(BACKEND+'/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,model:document.getElementById('ai-model').value})})
     .then(r=>r.json()).then(d=>{
       if(d.names&&d.names.length){semanticNames=d.names;render();document.getElementById('grid').scrollIntoView({behavior:'smooth'});}
       else alert(d.error||'没搜到，换个说法试试');
